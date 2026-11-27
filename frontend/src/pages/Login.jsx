@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
-import { GoogleReCaptcha, useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { publicApi } from "../api";
-import { authUrl, captchaUrl } from "../api/endpoints";
+import { authUrl } from "../api/endpoints";
 import AuthCard, { AuthSubmit } from "../components/site/AuthCard";
 import { pricing } from "../content/site";
+import useCaptcha from "../hooks/useCaptcha";
+import { errorMessage } from "../utils/errorMessage";
 import { EMAIL_PATTERN } from "../utils/validation";
 
 export default function LoginPage({ setRefresh }) {
-  const { executeRecaptcha } = useGoogleReCaptcha();
-  const [verified, setVerified] = useState(false);
+  const getCaptchaToken = useCaptcha();
   const [loading, setLoading] = useState(false);
 
   const {
@@ -20,40 +20,22 @@ export default function LoginPage({ setRefresh }) {
     formState: { errors },
   } = useForm();
 
-  const handleReCaptchaVerify = useCallback(async (token) => {
-    try {
-      const res = await publicApi.post(captchaUrl, { token });
-      setVerified(Boolean(res.data.ok));
-    } catch (err) {
-      setVerified(false);
-    }
-  }, []);
-
   const onSubmit = async (values) => {
     setLoading(true);
     try {
-      if (!verified) {
-        toast.error("Captcha not verified");
-        return;
-      }
-
-      const res = await publicApi.post(`${authUrl}/login`, values);
+      const captchaToken = await getCaptchaToken("login");
+      const res = await publicApi.post(`${authUrl}/login`, {
+        ...values,
+        captchaToken,
+      });
       localStorage.setItem("jxidwrtdy", res.data.token);
       setRefresh(true);
     } catch (err) {
-      toast.error(
-        err.response?.data?.message ||
-          "Something went wrong, please try again later."
-      );
+      toast.error(errorMessage(err));
     } finally {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (!executeRecaptcha) return;
-    executeRecaptcha();
-  }, [executeRecaptcha]);
 
   return (
     <AuthCard
@@ -100,8 +82,6 @@ export default function LoginPage({ setRefresh }) {
             <span className="error">Enter your password.</span>
           )}
         </div>
-
-        <GoogleReCaptcha onVerify={handleReCaptchaVerify} />
 
         <AuthSubmit loading={loading} busy="Logging in…">
           Log in

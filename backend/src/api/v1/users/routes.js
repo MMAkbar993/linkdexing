@@ -18,6 +18,7 @@ const {
   adjustCredits,
   requireAdmin,
 } = require("./controller");
+const { requireCaptcha } = require("../../../middleware/recaptcha");
 const {
   login: loginLimiter,
   otp: otpLimiter,
@@ -29,11 +30,12 @@ const {
 // token) isn't enough here.
 router.get("/search", checkAuthStatus, requireAdmin, getUsers);
 
+// Only used by tabs still running the previous site build; safe to remove later.
 router.post("/verify", verifyUser);
 
-router.route("/").post(register);
+router.route("/").post(requireCaptcha, register);
 
-router.post("/login", loginLimiter, login);
+router.post("/login", loginLimiter, requireCaptcha, login);
 
 router.get("/isAuthenticated", isAuthenticated);
 

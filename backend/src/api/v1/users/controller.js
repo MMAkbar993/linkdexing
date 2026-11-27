@@ -1,5 +1,5 @@
 const bcrypt = require("bcryptjs");
-const axios = require("axios");
+const { isValidToken } = require("../../../middleware/recaptcha");
 const { totp } = require("otplib");
 const { v4 } = require("uuid");
 var SibApiV3Sdk = require("sib-api-v3-sdk");
@@ -14,12 +14,7 @@ const CreditTransaction = require("../../../models/creditTransaction.entity");
 // Verification of user through Recaptcha
 exports.verifyUser = async (req, res, next) => {
   try {
-    const { token } = req.body;
-
-    const VERIFY_URL = `https://www.google.com/recaptcha/api/siteverify?secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${token}`;
-    const responseData = (await axios.post(VERIFY_URL)).data;
-
-    if (!responseData.success) {
+    if (!(await isValidToken(req.body.token))) {
       throw new Error("Recaptcha not verified");
     }
 

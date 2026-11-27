@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
-import { GoogleReCaptcha, useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 import { toast } from "react-toastify";
 import { publicApi } from "../api";
-import { authUrl, captchaUrl } from "../api/endpoints";
+import { authUrl } from "../api/endpoints";
 import AuthCard, { AuthSubmit } from "../components/site/AuthCard";
 import { pricing } from "../content/site";
+import useCaptcha from "../hooks/useCaptcha";
+import { errorMessage } from "../utils/errorMessage";
 import { EMAIL_PATTERN, NAME_MIN, PASSWORD_MIN } from "../utils/validation";
 
 export default function RegisterPage({ setRefresh }) {
-  const { executeRecaptcha } = useGoogleReCaptcha();
-  const [verified, setVerified] = useState(false);
+  const getCaptchaToken = useCaptcha();
+  const history = useHistory();
   const [loading, setLoading] = useState(false);
 
   const {
@@ -23,27 +24,16 @@ export default function RegisterPage({ setRefresh }) {
 
   const watchPassword = watch("password");
 
-  const handleRecaptchaVerify = useCallback(async (token) => {
-    try {
-      const res = await publicApi.post(captchaUrl, { token });
-      setVerified(Boolean(res.data.ok));
-    } catch (err) {
-      setVerified(false);
-    }
-  }, []);
-
   // values = { name, email, password, passwordConfirm }
   const onSubmit = async (values) => {
     setLoading(true);
 
     try {
-      if (!verified) {
-        toast.error("Captcha not verified");
-        return;
-      }
-
       // Create the account
-      const { data } = await publicApi.post(authUrl, values);
+      const { data } = await publicApi.post(authUrl, {
+        ...values,
+        captchaToken: await getCaptchaToken("register"),
+      });
 
       toast.success("Registered successfully");
 
@@ -52,24 +42,25 @@ export default function RegisterPage({ setRefresh }) {
         await publicApi.post(`${authUrl}/send-otp/${data.user._id}`);
       } catch (err) {}
 
-      // Log the new user in
-      const res = await publicApi.post(`${authUrl}/login`, values);
-      localStorage.setItem("jxidwrtdy", res.data.token);
-      setRefresh(true);
+      // Log the new user in. A captcha token works only once, so get another.
+      try {
+        const res = await publicApi.post(`${authUrl}/login`, {
+          ...values,
+          captchaToken: await getCaptchaToken("login"),
+        });
+        localStorage.setItem("jxidwrtdy", res.data.token);
+        setRefresh(true);
+      } catch (err) {
+        // The account exists now, so registering again would fail.
+        toast.info("Your account is ready. Please log in.");
+        history.push("/login");
+      }
     } catch (err) {
-      toast.error(
-        err.response?.data?.message ||
-          "Something went wrong, please try again later."
-      );
+      toast.error(errorMessage(err));
     } finally {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (!executeRecaptcha) return;
-    executeRecaptcha();
-  }, [executeRecaptcha]);
 
   return (
     <AuthCard
@@ -153,8 +144,6 @@ export default function RegisterPage({ setRefresh }) {
             <span className="error">{errors.passwordConfirm.message}</span>
           )}
         </div>
-
-        <GoogleReCaptcha onVerify={handleRecaptchaVerify} />
 
         <AuthSubmit loading={loading} busy="Creating your account…">
           Create account
