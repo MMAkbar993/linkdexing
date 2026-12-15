@@ -35,6 +35,9 @@ const Header = ({ loggedIn, setLoggedIn }) => {
               <NavLink to="/coupons" activeClassName="is-active">
                 Coupons
               </NavLink>
+              <NavLink to="/announcements" activeClassName="is-active">
+                Announcements
+              </NavLink>
               <NavLink to="/settings" activeClassName="is-active">
                 Settings
               </NavLink>

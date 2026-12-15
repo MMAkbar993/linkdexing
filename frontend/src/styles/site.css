@@ -365,3 +365,41 @@ a:hover { color: var(--green); }
   width: 56px; height: 56px; border-radius: 50%; background: var(--green-soft); color: var(--green-2);
   display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
 }
+
+/* Announcement banner (client panel) ------------------------------- */
+.announcement {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 20px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  border-bottom: 1px solid transparent;
+}
+.announcement-text { margin: 0; flex: 1; white-space: pre-line; }
+.announcement-close {
+  flex: none;
+  background: none;
+  border: 0;
+  padding: 0 4px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.announcement-close:hover { opacity: 1; }
+.announcement-info { background: #e7eef8; color: #1f3559; border-color: #c9d8ee; }
+.announcement-warning { background: #fff3d6; color: #6b4600; border-color: #f0d89a; }
+.announcement-urgent { background: #fbe9e7; color: #8f1d17; border-color: #f0bcb7; }
+
+/* Extra links under the account menu (client panel) ---------------- */
+.promo-links { list-style: none; padding-left: 0; margin: 0.75rem 0 0 1.4rem; }
+.promo-links li { margin-bottom: 0.15rem; }
+.promo-links a {
+  color: #ff2a00;
+  font-size: 1.7rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.promo-links a:hover { color: #cc2200; text-decoration: underline; }

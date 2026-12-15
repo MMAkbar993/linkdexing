@@ -254,6 +254,114 @@ exports.updateSettings = async (req, res, next) => {
   }
 };
 
+const NOTICE_KINDS = ["info", "warning", "urgent"];
+const MESSAGE_MAX = 500;
+const LABEL_MAX = 40;
+const PROMO_LINK_COUNT = 3;
+
+// Only http(s): a "javascript:" link in the client panel would be an XSS hole.
+const isHttpUrl = (value) => {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === "http:" || protocol === "https:";
+  } catch (err) {
+    return false;
+  }
+};
+
+exports.updateAnnouncement = async (req, res, next) => {
+  try {
+    const { enabled, kind } = req.body;
+    const message =
+      typeof req.body.message === "string" ? req.body.message.trim() : "";
+
+    let error = null;
+    if (typeof enabled !== "boolean") error = "enabled must be true or false";
+    else if (!NOTICE_KINDS.includes(kind))
+      error = `kind must be one of: ${NOTICE_KINDS.join(", ")}`;
+    else if (message.length > MESSAGE_MAX)
+      error = `The message can be at most ${MESSAGE_MAX} characters`;
+    else if (enabled && !message)
+      error = "Write a message before switching the banner on";
+
+    if (error) return res.status(400).json({ ok: false, message: error });
+
+    const current = (await settings.getSettings()).announcement || {};
+
+    // A new message, or a banner switched back on, counts as a new
+    // announcement, so people who closed the last one see it again.
+    const isNew =
+      message !== (current.message || "") || (enabled && !current.enabled);
+
+    const announcement = {
+      enabled,
+      kind,
+      message,
+      version: (current.version || 0) + (isNew ? 1 : 0),
+    };
+
+    const doc = await settings.updateSettings({ announcement });
+
+    await logAction({
+      actorType: "admin",
+      actorId: req.admin?.id,
+      action: "settings.announcement_updated",
+      meta: announcement,
+    });
+
+    return res.json({ ok: true, settings: doc });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+exports.updatePromoLinks = async (req, res, next) => {
+  try {
+    const { links } = req.body;
+
+    if (!Array.isArray(links) || links.length !== PROMO_LINK_COUNT) {
+      return res.status(400).json({
+        ok: false,
+        message: `Send exactly ${PROMO_LINK_COUNT} links`,
+      });
+    }
+
+    const promoLinks = [];
+
+    for (let i = 0; i < links.length; i++) {
+      const n = i + 1;
+      const label = String(links[i]?.label ?? "").trim();
+      const url = String(links[i]?.url ?? "").trim();
+      const enabled = links[i]?.enabled === true;
+
+      let error = null;
+      if (label.length > LABEL_MAX)
+        error = `Link ${n}: the text can be at most ${LABEL_MAX} characters`;
+      else if (url && !isHttpUrl(url))
+        error = `Link ${n}: the address must start with http:// or https://`;
+      else if (enabled && (!label || !url))
+        error = `Link ${n}: add the text and the address before switching it on`;
+
+      if (error) return res.status(400).json({ ok: false, message: error });
+
+      promoLinks.push({ label, url, enabled });
+    }
+
+    const doc = await settings.updateSettings({ promoLinks });
+
+    await logAction({
+      actorType: "admin",
+      actorId: req.admin?.id,
+      action: "settings.promo_links_updated",
+      meta: { promoLinks },
+    });
+
+    return res.json({ ok: true, settings: doc });
+  } catch (err) {
+    return next(err);
+  }
+};
+
 exports.isAdmin = (req, res, next) => {
   try {
     if (!req.admin) {

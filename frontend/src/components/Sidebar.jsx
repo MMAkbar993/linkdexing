@@ -2,6 +2,7 @@ import { Children, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { privateApi } from "../api";
 import { authUrl } from "../api/endpoints";
+import useNotices from "../hooks/useNotices";
 
 const links = [
   { link: "/dashboard", label: "Link Indexer" },
@@ -16,6 +17,7 @@ const num = (n) => (n ?? 0).toLocaleString("en-US");
 
 const Sidebar = () => {
   const [stats, setStats] = useState(null); // { balance, creditsPurchased, totalLinks }
+  const promoLinks = useNotices()?.links || [];
 
   useEffect(() => {
     let cancelled = false;
@@ -85,6 +87,18 @@ const Sidebar = () => {
             })
           )}
         </ul>
+
+        {promoLinks.length > 0 && (
+          <ul className='promo-links'>
+            {promoLinks.map(({ label, url }) => (
+              <li key={`${label}|${url}`}>
+                <a href={url} target='_blank' rel='noopener noreferrer'>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

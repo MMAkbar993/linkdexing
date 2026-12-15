@@ -24,6 +24,7 @@ import { privacyPolicy, termsOfService, refundPolicy } from "./content/legal";
 import { authUrl } from "./api/endpoints";
 import Header from "./components/header";
 import Footer from "./components/footer";
+import AnnouncementBanner from "./components/AnnouncementBanner";
 
 const PublicRoute = ({ user, setRefresh, component: Component, ...props }) => {
   if (user) {
@@ -139,6 +140,7 @@ const App = () => {
       <BrowserRouter>
         <div className='site'>
           <Header user={user} setRefresh={setRefresh} />
+          {user?.verified && <AnnouncementBanner />}
           <main className='site-main'>
             <Switch>
               <PrivateRoute

@@ -12,6 +12,7 @@ import Submissions from './pages/Submissions';
 import Coupons from './pages/Coupons';
 import IndexChecks from './pages/IndexChecks';
 import Settings from './pages/Settings';
+import Announcements from './pages/Announcements';
 
 const PublicRoute = ({
   loggedIn,
@@ -85,6 +86,11 @@ function App() {
             <PrivateRoute
               path="/index-checks"
               component={IndexChecks}
+              loggedIn={loggedIn}
+            />
+            <PrivateRoute
+              path="/announcements"
+              component={Announcements}
               loggedIn={loggedIn}
             />
             <PrivateRoute
