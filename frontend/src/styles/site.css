@@ -368,17 +368,23 @@ a:hover { color: var(--green); }
 
 /* Announcement banner (client panel) ------------------------------- */
 .announcement {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px 20px;
-  font-size: 0.95rem;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 52px; /* equal sides keep the text truly centred */
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1.45;
+  text-align: center;
   border-bottom: 1px solid transparent;
 }
-.announcement-text { margin: 0; flex: 1; white-space: pre-line; }
+.announcement-text { margin: 0; white-space: pre-line; }
 .announcement-close {
-  flex: none;
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
   background: none;
   border: 0;
   padding: 0 4px;
@@ -397,9 +403,9 @@ a:hover { color: var(--green); }
 .promo-links { list-style: none; padding-left: 0; margin: 0.75rem 0 0 1.4rem; }
 .promo-links li { margin-bottom: 0.15rem; }
 .promo-links a {
-  color: #ff2a00;
+  color: #0b2265;
   font-size: 1.7rem;
   line-height: 1.25;
   text-decoration: none;
 }
-.promo-links a:hover { color: #cc2200; text-decoration: underline; }
+.promo-links a:hover { color: #1a3a8f; text-decoration: underline; }
