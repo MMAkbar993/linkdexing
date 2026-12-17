@@ -45,9 +45,13 @@ exports.getUsers = async (req, res, next) => {
 
     // Escaped so a search like "john+tag@gmail.com" matches literally
     // instead of being read as a regex (and "(" doesn't crash it).
-    const filter = q
-      ? { email: { $regex: new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") } }
-      : {};
+    // Matches the username (name) or the email, as the admin search box says.
+    q = String(q || "").trim();
+    let filter = {};
+    if (q) {
+      const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      filter = { $or: [{ name: rx }, { email: rx }] };
+    }
 
     const [users, total] = await Promise.all([
       User.find(filter)

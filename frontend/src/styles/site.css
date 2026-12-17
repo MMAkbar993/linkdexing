@@ -404,7 +404,7 @@ a:hover { color: var(--green); }
 .promo-links li { margin-bottom: 0.15rem; }
 .promo-links a {
   color: #0b2265;
-  font-size: 1.35rem;
+  font-size: 1.3rem; /* same as the menu above (Sidebar.jsx) */
   line-height: 1.3;
   text-decoration: none;
 }

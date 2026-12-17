@@ -199,7 +199,7 @@ const IndexChecks = () => {
             <input
               className="form-control"
               type="search"
-              placeholder="Search by customer email"
+              placeholder="Search by username or email"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
             />

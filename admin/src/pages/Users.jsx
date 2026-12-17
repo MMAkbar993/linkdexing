@@ -214,7 +214,7 @@ const Users = () => {
             <input
               className="form-control"
               type="search"
-              placeholder="Search by name or email"
+              placeholder="Search by username or email"
               {...register('search', { required: true })}
             />
             <button type="submit" className="btn-x solid" disabled={loading}>

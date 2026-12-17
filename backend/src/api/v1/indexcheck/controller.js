@@ -255,9 +255,8 @@ exports.adminListBatches = async (req, res, next) => {
 
     const q = String(req.query.q || "").trim();
     if (q) {
-      const matches = await User.find({
-        email: { $regex: new RegExp(escapeRegex(q), "i") },
-      })
+      const rx = new RegExp(escapeRegex(q), "i");
+      const matches = await User.find({ $or: [{ name: rx }, { email: rx }] })
         .select("_id")
         .lean();
       filter.userId = { $in: matches.map((u) => u._id) };
